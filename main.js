@@ -68,7 +68,7 @@ $('#share-open').addEventListener('click',async()=>{
   try{
     const title=$('#wish-title').value.trim()||$('#greeting-title').textContent.replace(/\s+/g,'');
     const copy=$('#wish-copy').value.trim()||$('#greeting-copy').textContent.replace(/\s+/g,'');
-    const url=await createShareCard(scene.capture(),title,copy);
+    const url=await createShareCard({sceneDataUrl:scene.capture(),title,copy});
     sharePreview.src=url;shareDownload.href=url;shareSheet.hidden=false;
   }catch{toast('分享图没能生成，请再试一次。');}
 });

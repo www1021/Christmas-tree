@@ -398,15 +398,15 @@ export function createScene(container, { onMemory, onReady, onError }) {
     camera.updateProjectionMatrix();
     root.position.x=mobile?0:(width>1100?2.1:2.3);
     root.position.y=mobile?.15:0;
-    root.scale.setScalar(mobile?.72:1);
-    if(mobile){const ratio=height/width;camera.position.z=ratio>2?20:19.5;root.position.y=ratio>2?.45:.3;camera.updateProjectionMatrix();}
+    root.scale.setScalar(mobile?.62:1);
+    if(mobile){const ratio=height/width;camera.position.z=ratio>2?19:18.5;root.position.y=ratio>2?.68:.5;camera.updateProjectionMatrix();}
     renderer.setSize(width,height);composer.setSize(width,height);uniforms.uDpr.value=renderer.getPixelRatio();
     if(focusCamera){camera.position.copy(focusCamera.position);camera.quaternion.copy(focusCamera.quaternion);camera.updateMatrixWorld();}
   }
   window.addEventListener('resize',resize);resize();
   function frame(now){requestAnimationFrame(frame);if(!active)return;const dt=Math.min((now-prev)/1000||.016,.05);prev=now;if(!paused&&!memoryFocus)time+=dt;
     if(!memoryFocus){
-    spread=fit(spread,spreadGoal,dt,2.5);root.scale.setScalar(mobile?.72*(1-spread*.12):1);rotation=fit(rotation,rotationGoal,dt,7);uniforms.uTime.value=time;uniforms.uSpread.value=spread;
+    spread=fit(spread,spreadGoal,dt,2.5);root.scale.setScalar(mobile?.62*(1-spread*.12):1);rotation=fit(rotation,rotationGoal,dt,7);uniforms.uTime.value=time;uniforms.uSpread.value=spread;
     tree.rotation.y=rotation+(autoRotate&&!paused?Math.sin(time*.12)*.13:0);
     const treeVisibility=Math.max(0,1-spread*2.5);
     ribbons.forEach((r,index)=>{r.material.opacity=(index===0?.36:.085)*treeVisibility;r.visible=treeVisibility>.005;});
