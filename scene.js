@@ -260,6 +260,9 @@ export function createScene(container, { onMemory, onReady, onError }) {
     const knot=new T.Mesh(new T.SphereGeometry(.025,10,8),velvet);knot.scale.set(1,.8,.45);knot.position.set(0,bowY,.024);group.add(knot);
     for(const side of [-1,1]){const tailShape=new T.Shape();tailShape.moveTo(side*.01,bowY);tailShape.lineTo(side*.055,bowY-.14);tailShape.lineTo(side*.076,bowY-.105);tailShape.lineTo(side*.087,bowY-.12);tailShape.lineTo(side*.046,bowY+.005);tailShape.closePath();const tail=new T.Mesh(new T.ShapeGeometry(tailShape),velvet);tail.position.z=.006;group.add(tail);}
     const string=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,h/2+.045,-.005),new T.Vector3(.008,h/2+.30,-.02)]),threadMaterial);string.userData.suspension=true;group.add(string);
+    // Soft breathing halo so tappable lockets stand out on phones; hidden on desktop.
+    const locketGlow=new T.Sprite(new T.SpriteMaterial({map:glow,color:'#ffd9a0',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));
+    locketGlow.scale.set(w*2.0,h*2.0,1);locketGlow.position.z=-.015;locketGlow.userData.locketGlow=true;group.add(locketGlow);
     const hit=new T.Mesh(new T.PlaneGeometry(w+.13,h+.15),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.z=.045;hit.userData.memory=index;group.add(hit);photoTargets.push(hit);
     const t=attachmentHeights[index],home=lightPosition(t),baseScale=T.MathUtils.lerp(.91,.62,t),hangTop=h/2+.30;
     // The pivot sits exactly on the ribbon. The entire locket swings from this fixed point.
@@ -269,7 +272,7 @@ export function createScene(container, { onMemory, onReady, onError }) {
     const angle=[-.025,.02,-.018,0,.022,-.02,.018,-.02,.016][index];
     pivot.rotation.z=angle;
     const scatter=new T.Vector3(...scatters[index]);scatter.y+=hangTop*baseScale*1.5;
-    memories.push({pivot,group,home,scatter,src,phase:index*1.8,angle,baseScale,hangTop,width:w,height:h,hover:0});
+    memories.push({pivot,group,locketGlow,home,scatter,src,phase:index*1.8,angle,baseScale,hangTop,width:w,height:h,hover:0});
   }
   defaultMemories.forEach((memory,index)=>addPhoto(memory.src,index));
 
@@ -439,8 +442,12 @@ export function createScene(container, { onMemory, onReady, onError }) {
       m.pivot.rotation.y=-tree.rotation.y*(.32+.68*spread);
       m.pivot.rotation.z=m.angle+Math.sin(time*.5+m.phase)*(.009+.035*spread);
       m.hover=fit(m.hover,i===hoveredMemory?1:0,dt,9);
-      const scale=m.baseScale*(1+spread*.5+m.hover*.12);
+      // Mobile-only emphasis: enlarge tappable lockets and give them a breathing halo + pulse.
+      const pulse=mobile?1+Math.sin(time*1.5+m.phase)*.035:1;
+      const emphasis=mobile?1.4:1;
+      const scale=m.baseScale*emphasis*pulse*(1+spread*.5+m.hover*.12);
       m.group.scale.setScalar(scale);
+      if(m.locketGlow)m.locketGlow.material.opacity=mobile?(.30+Math.sin(time*1.6+m.phase)*.10)*(1-spread)*treeVisibility:0;
       // Keep the top endpoint of the suspension line at the pivot even while hovering.
       m.group.position.set(-.008*scale,-m.hangTop*scale,.02*scale);
     });
