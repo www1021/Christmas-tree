@@ -27,11 +27,14 @@
     <h2 id="greeting-title">把这一年的温柔，<br>藏进一棵树。</h2>
     <p id="greeting-copy">每一颗星光，都是想与你分享的瞬间。<br>愿所有美好，在这个冬夜与你相遇。</p>
     <button class="primary-action" id="spread-main"><span>让星光散开</span><svg><use href="#i-arrow"/></svg></button>
-    <button class="share-entry touch-only" id="share-open"><svg><use href="#i-heart"/></svg><span>生成分享图</span></button>
-    <button class="memory-entry" id="open-album">
+    <button class="memory-entry hint-desktop" id="open-album">
       <span class="mini-photos" aria-hidden="true"><img src="/assets/locket-oval.svg" alt=""><img src="/assets/locket-heart.svg" alt=""><img src="/assets/locket-rounded.svg" alt=""></span>
       <span><strong>把回忆挂上树梢</strong><small>放入属于你们的照片</small></span><svg><use href="#i-plus"/></svg>
     </button>
+    <div class="mobile-actions touch-only">
+      <button class="mobile-action" id="open-album-mobile"><svg><use href="#i-plus"/></svg><span>放入照片</span></button>
+      <button class="mobile-action" id="share-open"><svg><use href="#i-heart"/></svg><span>生成分享图</span></button>
+    </div>
   </main>
 
   <div class="tree-caption chrome"><span class="hairline"></span><p>这一刻，星光为你停留。</p></div>

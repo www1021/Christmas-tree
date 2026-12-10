@@ -34,7 +34,10 @@ setPaused(scene?.paused||false);$('#pause-motion').addEventListener('click',()=>
 
 function openDrawer(name){focusedBeforeDrawer=document.activeElement;$('#drawer-shade').hidden=false;$('#studio').hidden=name!=='studio';$('#guide').hidden=name!=='guide';const drawer=$('#'+name);drawer.querySelector('.close-drawer').focus();}
 function closeDrawers(){const wasOpen=!$('#drawer-shade').hidden;$('#drawer-shade').hidden=true;$('#studio').hidden=true;$('#guide').hidden=true;if(wasOpen)focusedBeforeDrawer?.focus();}
-$('#open-studio').addEventListener('click',()=>openDrawer('studio'));$('#open-guide').addEventListener('click',()=>openDrawer('guide'));$('#open-album').addEventListener('click',()=>{openDrawer('studio');$('#album-section').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
+$('#open-studio').addEventListener('click',()=>openDrawer('studio'));$('#open-guide').addEventListener('click',()=>openDrawer('guide'));
+function openAlbum(){openDrawer('studio');$('#album-section').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+$('#open-album').addEventListener('click',openAlbum);
+$('#open-album-mobile')?.addEventListener('click',openAlbum);
 $('.brand').addEventListener('click',e=>{e.preventDefault();setSpread(false);closeDrawers();});
 document.querySelectorAll('.close-drawer').forEach(button=>button.addEventListener('click',closeDrawers));$('#drawer-shade').addEventListener('click',closeDrawers);
 document.querySelectorAll('[data-gesture]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.gesture;closeDrawers();if(type==='pinch'){openMemory(0);}else{setSpread(type==='open');toast(type==='open'?'张开手：让回忆散成星光':'握起手：每颗星光都回到树上');}}));

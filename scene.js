@@ -385,17 +385,28 @@ export function createScene(container, { onMemory, onReady, onError }) {
   container.addEventListener('pointerup',endTouch,{passive:true});
   container.addEventListener('pointercancel',endTouch,{passive:true});
 
-  function resize(){const focusCamera=memoryFocus?{position:camera.position.clone(),quaternion:camera.quaternion.clone()}:null;width=container.clientWidth;height=container.clientHeight;mobile=width<=760;camera.aspect=width/height;
-    const baseDistance=mobile?17:15.5;camera.position.set(0,mobile?.55:.7,baseDistance);camera.lookAt(0,mobile?.1:.15,0);camera.updateProjectionMatrix();
-    root.position.x=mobile?0:(width>1100?2.1:2.3);root.position.y=mobile?-.16:0;root.scale.setScalar(mobile?.79:1);
-    if(mobile){const ratio=height/width;camera.position.z=ratio>2?17:18.5;root.position.y=ratio>2?.08:-.1;camera.updateProjectionMatrix();}
+  function resize(){
+    const focusCamera=memoryFocus?{position:camera.position.clone(),quaternion:camera.quaternion.clone()}:null;
+    width=container.clientWidth;height=container.clientHeight;
+    // Use the CSS media query as the source of truth. WebViews can report a physical-pixel
+    // clientWidth (e.g. 1170) even when CSS lays out at 390px, which used to mis-detect desktop.
+    mobile=matchMedia('(max-width:760px)').matches;
+    camera.aspect=width/height;
+    const baseDistance=mobile?18:15.5;
+    camera.position.set(0,mobile?.45:.7,baseDistance);
+    camera.lookAt(0,mobile?-.1:.15,0);
+    camera.updateProjectionMatrix();
+    root.position.x=mobile?0:(width>1100?2.1:2.3);
+    root.position.y=mobile?.15:0;
+    root.scale.setScalar(mobile?.72:1);
+    if(mobile){const ratio=height/width;camera.position.z=ratio>2?20:19.5;root.position.y=ratio>2?.45:.3;camera.updateProjectionMatrix();}
     renderer.setSize(width,height);composer.setSize(width,height);uniforms.uDpr.value=renderer.getPixelRatio();
     if(focusCamera){camera.position.copy(focusCamera.position);camera.quaternion.copy(focusCamera.quaternion);camera.updateMatrixWorld();}
   }
   window.addEventListener('resize',resize);resize();
   function frame(now){requestAnimationFrame(frame);if(!active)return;const dt=Math.min((now-prev)/1000||.016,.05);prev=now;if(!paused&&!memoryFocus)time+=dt;
     if(!memoryFocus){
-    spread=fit(spread,spreadGoal,dt,2.5);root.scale.setScalar(mobile?.79*(1-spread*.12):1);rotation=fit(rotation,rotationGoal,dt,7);uniforms.uTime.value=time;uniforms.uSpread.value=spread;
+    spread=fit(spread,spreadGoal,dt,2.5);root.scale.setScalar(mobile?.72*(1-spread*.12):1);rotation=fit(rotation,rotationGoal,dt,7);uniforms.uTime.value=time;uniforms.uSpread.value=spread;
     tree.rotation.y=rotation+(autoRotate&&!paused?Math.sin(time*.12)*.13:0);
     const treeVisibility=Math.max(0,1-spread*2.5);
     ribbons.forEach((r,index)=>{r.material.opacity=(index===0?.36:.085)*treeVisibility;r.visible=treeVisibility>.005;});
