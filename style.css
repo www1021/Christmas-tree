@@ -121,4 +121,6 @@
   .mobile-actions.touch-only{display:flex;position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:12;gap:10px;pointer-events:auto}
   .mobile-actions .mobile-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;font-size:11px;border-radius:10px;background:#0c1d29cc;border:1px solid #e8c58c55;color:#e8c58c;white-space:nowrap}
   .mobile-actions .mobile-action svg{width:13px;height:13px;fill:currentColor}
+  /* Re-assert visibility after the .touch-only reset above, so the opened sheet is actually shown. */
+  .share-sheet:not([hidden]){display:flex}
 }
