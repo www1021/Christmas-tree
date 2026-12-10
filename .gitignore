@@ -1,0 +1,15 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 私人照片：你自己的照片永远不会被提交
+public/photos/
+
+# MediaPipe 运行时（由 npm install / build 的 postinstall 脚本复制）
+public/vision/wasm/
+public/vision/LICENSE
+public/vision/NOTICE
+
+# 系统文件
+.DS_Store
+*.log
