@@ -101,3 +101,18 @@
 .sound-bars i:nth-child(3){height:9px;animation-delay:.32s}
 @keyframes soundBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.sound-bars i{animation:none}}
+
+/* Touch hints only appear on small screens; desktop copy stays as it was. */
+.hint-touch{display:none}
+@media(max-width:760px){.scene-hint .hint-desktop,.memory-dialog-hint .hint-desktop{display:none}.scene-hint .hint-touch,.memory-dialog-hint .hint-touch{display:inline}.scene-hint .hint-touch{font-size:10px}}
+
+/* Share image: touch devices only, so the desktop layout is unchanged. */
+.touch-only{display:none}
+.share-sheet{position:fixed;inset:0;z-index:80;background:#03080ee8;display:flex;align-items:center;justify-content:center;padding:20px}
+.share-sheet[hidden]{display:none}
+.share-sheet-inner{width:100%;max-width:420px;text-align:center}
+.share-sheet-head{display:flex;align-items:center;justify-content:space-between;color:#f5ead8;font-size:15px;margin-bottom:12px}
+.share-sheet-inner img{width:100%;border-radius:12px;display:block;border:1px solid #ffffff1f}
+.share-sheet-hint{color:#9fb3c0;font-size:12px;margin:14px 0}
+.share-sheet-inner .primary-action{position:static;transform:none;display:inline-flex;text-decoration:none;margin:0 auto}
+@media(max-width:760px){.share-entry.touch-only{display:inline-flex;position:fixed;bottom:200px;left:50%;transform:translateX(-50%);z-index:12;height:34px;padding:0 16px;gap:8px;font-size:11px;border-radius:10px;background:#0c1d2999;border:1px solid #e8c58c55;color:#e8c58c;align-items:center}.share-entry svg{width:13px;height:13px;fill:currentColor}}

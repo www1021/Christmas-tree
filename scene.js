@@ -1,4 +1,5 @@
 import { memories as defaultMemories, MAX_PHOTOS } from './memories.js';
+import { pinchDistance, zoomFromPinch } from './touch-gestures.js';
 import * as T from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -27,7 +28,9 @@ function starShape(outer, inner, count = 8) {
 
 export function createScene(container, { onMemory, onReady, onError }) {
   let renderer;
-  try {renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){onError(e);return null;}
+  // Preserve the drawing buffer only on touch devices so the mobile share image can capture the tree.
+  const needsCapture=matchMedia('(pointer: coarse)').matches;
+  try {renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:needsCapture});}catch(e){onError(e);return null;}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.6));renderer.setClearColor('#07121d');renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   container.appendChild(renderer.domElement);
   const scene=new T.Scene();scene.fog=new T.FogExp2('#0d1a2a',.025);
@@ -361,6 +364,27 @@ export function createScene(container, { onMemory, onReady, onError }) {
   container.addEventListener('pointerleave',()=>{hoveredMemory=-1;});
   container.addEventListener('wheel',e=>{if(e.ctrlKey||memoryFocus)return;camera.position.z=T.MathUtils.clamp(camera.position.z+e.deltaY*.002,mobile?14:12,mobile?22:20);e.preventDefault();},{passive:false});
 
+  // Touch-only enhancement: two-finger pinch zoom. Mouse and wheel paths above stay untouched.
+  const touches=new Map();let pinch=null;
+  container.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||memoryFocus)return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touches.size===2){const [a,b]=[...touches.values()];pinch={distance:pinchDistance(a,b),z:camera.position.z};down=null;dragging=true;}
+  },{passive:true});
+  container.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='touch'||memoryFocus||!pinch||touches.size<2)return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const [a,b]=[...touches.values()];
+    camera.position.z=zoomFromPinch(pinch.distance,pinch.z,pinchDistance(a,b),mobile?14:12,mobile?22:20);
+  },{passive:true});
+  const endTouch=e=>{
+    if(e.pointerType!=='touch')return;
+    touches.delete(e.pointerId);
+    if(touches.size<2)pinch=null;
+  };
+  container.addEventListener('pointerup',endTouch,{passive:true});
+  container.addEventListener('pointercancel',endTouch,{passive:true});
+
   function resize(){const focusCamera=memoryFocus?{position:camera.position.clone(),quaternion:camera.quaternion.clone()}:null;width=container.clientWidth;height=container.clientHeight;mobile=width<=760;camera.aspect=width/height;
     const baseDistance=mobile?17:15.5;camera.position.set(0,mobile?.55:.7,baseDistance);camera.lookAt(0,mobile?.1:.15,0);camera.updateProjectionMatrix();
     root.position.x=mobile?0:(width>1100?2.1:2.3);root.position.y=mobile?-.16:0;root.scale.setScalar(mobile?.79:1);
@@ -441,6 +465,7 @@ export function createScene(container, { onMemory, onReady, onError }) {
         if(index<selected.length)memory.src=selected[index];
       });
     },
+    capture(){composer.render();return renderer.domElement.toDataURL('image/png');},
     get paused(){return paused;},
     get spread(){return spreadGoal;},
     get ready(){return ready;},

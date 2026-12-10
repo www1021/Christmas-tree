@@ -3,6 +3,7 @@ import { memories, MAX_PHOTOS } from './memories.js';
 import { createMemoryExperience } from './memory-experience.js';
 import { createHandController } from './hand-controller.js';
 import { createChristmasMusic } from './music.js';
+import { createShareCard } from './share-card.js';
 
 const $=s=>document.querySelector(s);
 let hands;
@@ -53,6 +54,23 @@ const uploadedURLs=[];
 function readFile(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);const image=new Image();image.onload=()=>{if(image.naturalWidth<1){URL.revokeObjectURL(url);reject(new Error('照片无法读取'));}else resolve(url);};image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('照片无法读取'));};image.src=url;});}
 $('#photos').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;const supported=files.filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)&&f.size<20*1024*1024).slice(0,MAX_PHOTOS);if(!supported.length){toast('请选择 JPG、PNG 或 WebP 照片，每张小于 20 MB。');e.target.value='';return;}toast('正在把回忆挂上树梢…');const result=await Promise.allSettled(supported.map(readFile));const urls=result.filter(r=>r.status==='fulfilled').map(r=>r.value);if(!urls.length){toast('照片没有读成功，换几张再试一次。');e.target.value='';return;}uploadedURLs.push(...urls);photos=urls;uploaded=true;personalized=true;scene?.setPhotos(urls);renderAlbum();toast(`${urls.length} 张回忆，已经点亮。${files.length>MAX_PHOTOS?`本次保留前 ${MAX_PHOTOS} 张。`:''}`);e.target.value='';});
 window.addEventListener('pagehide',()=>uploadedURLs.forEach(URL.revokeObjectURL));
+
+// Share image: touch devices only, generated fully in the browser.
+const shareSheet=$('#share-sheet'),sharePreview=$('#share-preview'),shareDownload=$('#share-download');
+function closeShare(){shareSheet.hidden=true;sharePreview.removeAttribute('src');}
+$('#share-open').addEventListener('click',async()=>{
+  if(!scene?.ready){toast('等这棵树亮起来，再生成分享图。');return;}
+  closeDrawers();
+  toast('正在写下这张冬夜贺卡…');
+  try{
+    const title=$('#wish-title').value.trim()||$('#greeting-title').textContent.replace(/\s+/g,'');
+    const copy=$('#wish-copy').value.trim()||$('#greeting-copy').textContent.replace(/\s+/g,'');
+    const url=await createShareCard(scene.capture(),title,copy);
+    sharePreview.src=url;shareDownload.href=url;shareSheet.hidden=false;
+  }catch{toast('分享图没能生成，请再试一次。');}
+});
+$('#share-close').addEventListener('click',closeShare);
+shareSheet.addEventListener('click',e=>{if(e.target===shareSheet)closeShare();});
 
 // A slow winter waltz, synthesized locally after the user's click.
 const music=createChristmasMusic();

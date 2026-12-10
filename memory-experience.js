@@ -1,4 +1,6 @@
 // One lifecycle coordinates the 3D locket, modal reader and return journey.
+import { swipePage } from './touch-gestures.js';
+
 export function createMemoryExperience({ getScene, getPhotos, getTitle, beforeOpen, notify }) {
   const dialog=document.querySelector('#memory-dialog');
   const paper=dialog.querySelector('.memory-paper');
@@ -121,6 +123,21 @@ export function createMemoryExperience({ getScene, getPhotos, getTitle, beforeOp
       image.src='/assets/memory-cover.svg';setPhase('idle');
     }
   });
+
+  // Touch-only page turn. Desktop click/Escape paths above are untouched.
+  let touchStart=null;
+  paper.addEventListener('touchstart',e=>{
+    if(phase!=='reading'||e.touches.length!==1)return;
+    touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  },{passive:true});
+  paper.addEventListener('touchend',e=>{
+    if(!touchStart||phase!=='reading')return;
+    const end=e.changedTouches[0],start=touchStart;touchStart=null;
+    const step=swipePage(start,{x:end.clientX,y:end.clientY});
+    if(step)open(current+step);
+  },{passive:true});
+  paper.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
+
   setPhase('idle');
   return {open,close,get phase(){return phase;},get current(){return current;}};
 }

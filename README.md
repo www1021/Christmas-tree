@@ -73,6 +73,16 @@ python3 -m http.server 8080 --directory dist
 - 祝福文字只保存在当前浏览器的 `localStorage`。
 - 通过页面选择的新照片只存在于当前页面内存，刷新即恢复示例。
 
+## 手机端功能
+
+以下只在触屏小屏（≤760px）出现，桌面端布局、鼠标与滚轮交互完全未改动：
+
+- **双指捏合缩放**：在树上双指张开/收拢，拉近或拉远观看距离，限制在合理范围内。
+- **照片左右滑动翻页**：打开照片后直接左右滑动即可换一张。
+- **生成分享图**：主页的「生成分享图」按钮把当前树画面与祝福文字合成一张 1080×1920 竖图，可长按保存到相册或点击下载。整个过程在浏览器本地完成，不上传。
+
+这些功能由 `touch-gestures.js`（纯函数，可单测）和 `share-card.js` 支撑。
+
 ## 目录结构
 
 ```
@@ -80,8 +90,10 @@ python3 -m http.server 8080 --directory dist
 ├── index.html             # 页面结构与内联 SVG 图标
 ├── main.js                # UI 事件、祝福存储、照片上传
 ├── scene.js               # Three.js 粒子树、相框与场景动画
-├── hand-gestures.js       # 纯函数手势判定（可单测）
+├── hand-gestures.js       # 纯函数摄像头手势判定（可单测）
 ├── hand-controller.js     # MediaPipe 摄像头与手势调度
+├── touch-gestures.js      # 纯函数触屏手势判定（可单测）
+├── share-card.js          # 浏览器本地合成分享图
 ├── memory-experience.js   # 照片阅读状态机
 ├── music.js               # Web Audio 圆舞曲合成
 ├── memories.js            # 示例相册数据 ← 换成你自己的照片
@@ -99,7 +111,7 @@ python3 -m http.server 8080 --directory dist
 ## 开发与测试
 
 ```sh
-npm test          # 24 个单元测试（手势判定 + 乐谱与音频图）
+npm test          # 31 个单元测试（摄像头手势 + 乐谱与音频图 + 触屏手势）
 npm run build     # 复制到 public/vision 后由 Vite 构建到 dist/
 ```
 
