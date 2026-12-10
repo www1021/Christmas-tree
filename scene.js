@@ -47,6 +47,9 @@ export function createScene(container, { onMemory, onReady, onError }) {
   const glow=glowTexture();const loader=new T.TextureLoader();
   let width=1,height=1,mobile=false,spread=0,spreadGoal=0,time=0,prev=0,rotation=0,rotationGoal=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,autoRotate=true,snowEnabled=true,theme='gold',ready=false;
   let immersed=false,active=true;
+  // Continuous mobile fit: the tree is sized from the real space between the
+  // greeting and the touch hint, so it never overlaps them on any screen height.
+  let mobileBaseScale=.62;
   const uniforms={uTime:{value:0},uSpread:{value:0},uColor:{value:new T.Color(palette.gold.light)},uBody:{value:new T.Color(palette.gold.body)},uRibbon:{value:new T.Color(palette.gold.ribbon)},uDpr:{value:1},uMotion:{value:paused?0:1}};
 
   // A continuous sky dome has no rectangular lower edge or horizon seam.
@@ -398,15 +401,32 @@ export function createScene(container, { onMemory, onReady, onError }) {
     camera.updateProjectionMatrix();
     root.position.x=mobile?0:(width>1100?2.1:2.3);
     root.position.y=mobile?.15:0;
-    root.scale.setScalar(mobile?.62:1);
-    if(mobile){const ratio=height/width;camera.position.z=ratio>2?19:18.5;root.position.y=ratio>2?.68:.5;camera.updateProjectionMatrix();}
+    root.scale.setScalar(mobile?mobileBaseScale:1);
+    if(mobile){
+      // Fit the tree into the live gap between the greeting and the hint.
+      // Projection is calibrated against the rendered tree (incl. bloom), so
+      // this holds across any viewport height without hard-coded breakpoints.
+      const titleBottom=document.querySelector('#greeting-title')?.getBoundingClientRect().bottom ?? 185;
+      const hintTop=document.querySelector('.scene-hint')?.getBoundingClientRect().top ?? height-242;
+      const footMargin=26, topMargin=26;
+      const usable=Math.max(150,hintTop-titleBottom-footMargin-topMargin);
+      const camZ=19;
+      camera.position.z=camZ;
+      const worldPerPx=2*camZ*Math.tan(38*Math.PI/360)/height;
+      // Calibrated: rendered tree height(px) ≈ 12.4 * scale * height / camZ.
+      // Solving scale so the tree fills 'usable' px keeps the gap stable on any screen.
+      mobileBaseScale=T.MathUtils.clamp(usable*camZ/(12.4*height),.38,.78);
+      const midCss=(titleBottom+topMargin+hintTop-footMargin)/2;
+      root.position.y=(height/2-midCss)*worldPerPx-.15*mobileBaseScale;
+      camera.updateProjectionMatrix();
+    }
     renderer.setSize(width,height);composer.setSize(width,height);uniforms.uDpr.value=renderer.getPixelRatio();
     if(focusCamera){camera.position.copy(focusCamera.position);camera.quaternion.copy(focusCamera.quaternion);camera.updateMatrixWorld();}
   }
   window.addEventListener('resize',resize);resize();
   function frame(now){requestAnimationFrame(frame);if(!active)return;const dt=Math.min((now-prev)/1000||.016,.05);prev=now;if(!paused&&!memoryFocus)time+=dt;
     if(!memoryFocus){
-    spread=fit(spread,spreadGoal,dt,2.5);root.scale.setScalar(mobile?.62*(1-spread*.12):1);rotation=fit(rotation,rotationGoal,dt,7);uniforms.uTime.value=time;uniforms.uSpread.value=spread;
+    spread=fit(spread,spreadGoal,dt,2.5);root.scale.setScalar(mobile?mobileBaseScale*(1-spread*.12):1);rotation=fit(rotation,rotationGoal,dt,7);uniforms.uTime.value=time;uniforms.uSpread.value=spread;
     tree.rotation.y=rotation+(autoRotate&&!paused?Math.sin(time*.12)*.13:0);
     const treeVisibility=Math.max(0,1-spread*2.5);
     ribbons.forEach((r,index)=>{r.material.opacity=(index===0?.36:.085)*treeVisibility;r.visible=treeVisibility>.005;});
